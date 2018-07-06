@@ -31,13 +31,22 @@ RUM: 3.7 seconds for the 90th percentile
 [RUM: 4.7 seconds for 90th percentile](https://docs.google.com/spreadsheets/d/1e2_481_W3EZV4CNOp34zqSH2Uc8jJf9ynWkYjtnK_38/edit#gid=0)
 
 ### How We're Measuring It
-We’ll measure this metric in both synthetic (via SpeedCurve/WebPageTest) and RUM (Google Analytics).
+We measure this metric in both synthetic (via SpeedCurve/WebPageTest) and RUM (Google Analytics).
 
-We’re going to use `performance.mark()` to create a custom user timing when the iframe is loaded. That will show up in any synthetic testing (including in-browser tests). 
-
-For RUM, we’re going to beacon that same measurement to Google Analytics as a timing event. Since timing events are sampled at only 1%, we’ll also track that metric as a standard event at least initially. As we accumulate data, if we see that we’re not losing too much important information, we’ll look at eliminating the standard event tracking.
+For RUM, we beacon the result of a User Timing mark to Google Analytics as a timing event. Since timing events are sampled at only 1%, we’ll also track that metric as a standard event at least initially. As we accumulate data, if we see that we’re not losing too much important information, we’ll look at eliminating the standard event tracking.
 
 We're going to be looking specifically at the 90th percentile for RUM data.
+
+### The Timing Marks
+The timing mark we're looking at for load time is:
+
+- For JS pages, `js-ie-load-event-end-measure`
+- For CSS pages, `css-ie-load-event-end-measure`
+- For the tabbed editor (HTML pages), `tabbed-ie-load-event-end-measure`
+
+In each case, the metric measures the time time the parent page's `navigationStart` event until the iFrames `loadEventEnd` event.
+
+We also set custom marks for `ie-time-to-complete` (on the iFrame's `readyStateChange` event firing `complete`) and `ie-time-to-interactive` (on the iFrame's `readyStateChange` event firing `interactive`). These metrics tell us information about the iFrame specifically, with no insight whatsoever into how that fits into the parent page. We're tracking these to help us debug an analyze, but not currently to use as a key metric or goal.
 
 ## Secondary Performance KPIs
 The secondary performance KPIs support the primary one, and give MDN a better holistic view of how the site performs. Each of the secondary performance KPIs will be tested synthetically using SpeedCurve/WPT. We’re also putting the site under stress for each metric—the goals below are based on synthetic tests run in Chrome at 1366px with the CPU throttled 3x, from India.
