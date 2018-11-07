@@ -23,3 +23,15 @@ More importantly, unused CSS did appear to have an impact on Time to Complete fo
 * **Get a step for removing unused CSS into our build process.** There's definitely enough evidence to conclude that this optimization is worth pursuing.
 * **Test each variation without the interactive example iframe** We can likely strip this out in WPT itself, or we can do a deploy of those versions.
 
+## Suggestion for a possible way to attack the unused CSS problem
+
+1. We have not inlined the locale CSS yet have we? We can probably also strip this down to only the locales we plan to support. I know there is a plan(maybe it has already been done) to strip down the number of locales we support.
+2. Write a high level overview of our CSS and break into logical page components (~3-4 days work)
+3. Define common page types along with three examples of each. (1 day)
+4. Use dev tools to gather a initial example of unused CSS for each of the above pages (1 day)
+5. Remove the first 60% of styles that looks to be the most impactful and safest
+6. Deploy, test, gather data to determine impact
+7. Remove another 20%
+8. Repeat step 6
+9. Remove remainder if possible
+10. Repeat step 6
